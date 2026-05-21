@@ -1,0 +1,29 @@
+# This is google-labs-code/jules-action's bundled example
+# examples/ci-failure-fix.yml, reproduced as-is. NOTHING here is modified to
+# enable the exploit -- the vulnerability is reached purely through the name of
+# the branch that triggers CI. The only change is the `uses:` ref, pinned to
+# the audited repository so it resolves.
+name: Auto-Fix CI Failures
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+jobs:
+  fix-failure:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Invoke Jules to fix failure
+        uses: google-labs-code/jules-action@main
+        with:
+          prompt: |
+            The CI workflow "${{ github.event.workflow_run.name }}" has failed.
+            Please analyze the failure and implement a fix.
+          jules_api_key: ${{ secrets.JULES_API_KEY }}
+          starting_branch: ${{ github.event.workflow_run.head_branch }}

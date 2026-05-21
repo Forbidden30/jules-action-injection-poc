@@ -1,0 +1,15 @@
+name: CI
+
+# Minimal CI so the workflow_run trigger in ci-failure-fix.yml has something to
+# react to. It exits non-zero so the "Auto-Fix CI Failures" workflow fires
+# (that workflow runs only when conclusion == 'failure').
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "simulated failing build"
+          exit 1
